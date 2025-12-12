@@ -1,0 +1,890 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Reporte Técnico: Detección de Objetos con YOLO | Visión por Computador</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" integrity="sha512-DTOQO9RWCH3ppGqcWaEA1BIZOC6xxalwEsw9c2QQeAIftl+Vegovlnee1c9QX4TctnWMn13TZye+giMm8e2LwA==" crossorigin="anonymous" referrerpolicy="no-referrer" />
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        :root {
+            --primary-color: #2563eb;
+            --secondary-color: #1e40af;
+            --text-primary: #1f2937;
+            --text-secondary: #6b7280;
+            --text-muted: #9ca3af;
+            --bg-primary: #ffffff;
+            --bg-secondary: #f9fafb;
+            --bg-code: #f3f4f6;
+            --border-color: #e5e7eb;
+            --success-color: #10b981;
+            --warning-color: #f59e0b;
+            --code-color: #e11d48;
+        }
+        
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+            line-height: 1.7;
+            color: var(--text-primary);
+            background: var(--bg-secondary);
+            font-size: 16px;
+        }
+        
+        .container {
+            max-width: 1000px;
+            margin: 0 auto;
+            padding: 0 20px;
+            background: var(--bg-primary);
+        }
+        
+        /* Header */
+        header {
+            padding: 60px 0 40px;
+            border-bottom: 1px solid var(--border-color);
+            margin-bottom: 40px;
+        }
+        
+        .blog-title {
+            font-size: 2.5rem;
+            font-weight: 700;
+            line-height: 1.2;
+            color: var(--text-primary);
+            margin-bottom: 16px;
+            letter-spacing: -0.02em;
+        }
+        
+        .blog-subtitle {
+            font-size: 1.1rem;
+            color: var(--text-secondary);
+            font-weight: 400;
+            margin-bottom: 12px;
+        }
+        
+        .blog-meta {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 16px;
+            margin-top: 20px;
+            font-size: 0.9rem;
+            color: var(--text-muted);
+        }
+        
+        .blog-meta span {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .blog-meta span i {
+            font-size: 0.95rem;
+            color: var(--primary-color);
+        }
+        
+        .info-box h4 i {
+            margin-right: 8px;
+            color: var(--primary-color);
+        }
+        
+        /* Content */
+        .article-content {
+            padding-bottom: 60px;
+        }
+        
+        .article-content h2 {
+            font-size: 1.875rem;
+            font-weight: 700;
+            color: var(--text-primary);
+            margin-top: 48px;
+            margin-bottom: 24px;
+            line-height: 1.3;
+            border-bottom: 2px solid var(--primary-color);
+            padding-bottom: 8px;
+        }
+        
+        .article-content h3 {
+            font-size: 1.5rem;
+            font-weight: 600;
+            color: var(--text-primary);
+            margin-top: 40px;
+            margin-bottom: 16px;
+            line-height: 1.4;
+        }
+        
+        .article-content h4 {
+            font-size: 1.25rem;
+            font-weight: 600;
+            color: var(--text-primary);
+            margin-top: 32px;
+            margin-bottom: 12px;
+        }
+        
+        .article-content p {
+            margin-bottom: 20px;
+            color: var(--text-primary);
+            text-align: justify;
+        }
+        
+        .article-content ul,
+        .article-content ol {
+            margin: 20px 0;
+            padding-left: 30px;
+        }
+        
+        .article-content li {
+            margin-bottom: 12px;
+            color: var(--text-primary);
+        }
+        
+        .article-content strong {
+            font-weight: 600;
+            color: var(--text-primary);
+        }
+        
+        /* Code Blocks */
+        pre {
+            background: var(--bg-code);
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            padding: 20px;
+            overflow-x: auto;
+            margin: 24px 0;
+            font-family: 'JetBrains Mono', 'Courier New', monospace;
+            font-size: 0.875rem;
+            line-height: 1.6;
+        }
+        
+        code {
+            font-family: 'JetBrains Mono', 'Courier New', monospace;
+            font-size: 0.875rem;
+            background: var(--bg-code);
+            padding: 3px 6px;
+            border-radius: 4px;
+            color: var(--code-color);
+        }
+        
+        pre code {
+            background: transparent;
+            padding: 0;
+            color: var(--text-primary);
+        }
+        
+        /* Images */
+        .image-container {
+            margin: 32px 0;
+            text-align: center;
+        }
+        
+        .image-container img {
+            max-width: 100%;
+            height: auto;
+            border-radius: 8px;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+            cursor: pointer;
+            transition: transform 0.2s ease;
+        }
+        
+        .image-container img:hover {
+            transform: scale(1.02);
+        }
+        
+        .image-caption {
+            margin-top: 12px;
+            font-size: 0.875rem;
+            color: var(--text-secondary);
+            font-style: italic;
+        }
+        
+        /* Video Container */
+        .video-container {
+            margin: 32px 0;
+            text-align: center;
+        }
+        
+        .video-container video {
+            max-width: 100%;
+            height: auto;
+            border-radius: 8px;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+            background: var(--bg-code);
+        }
+        
+        /* Image Grid */
+        .image-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+            margin: 32px 0;
+        }
+        
+        .image-grid-item {
+            text-align: center;
+        }
+        
+        .image-grid-item img {
+            width: 100%;
+            height: auto;
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+            cursor: pointer;
+            transition: transform 0.2s ease;
+        }
+        
+        .image-grid-item img:hover {
+            transform: scale(1.05);
+        }
+        
+        /* Tables */
+        .table-container {
+            overflow-x: auto;
+            margin: 32px 0;
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+        }
+        
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.9rem;
+        }
+        
+        thead {
+            background: var(--bg-secondary);
+        }
+        
+        th {
+            padding: 12px 16px;
+            text-align: left;
+            font-weight: 600;
+            color: var(--text-primary);
+            border-bottom: 2px solid var(--border-color);
+        }
+        
+        td {
+            padding: 12px 16px;
+            border-bottom: 1px solid var(--border-color);
+            color: var(--text-primary);
+        }
+        
+        tbody tr:hover {
+            background: var(--bg-secondary);
+        }
+        
+        tbody tr:last-child td {
+            border-bottom: none;
+        }
+        
+        /* Info Boxes */
+        .info-box {
+            padding: 16px 20px;
+            border-radius: 8px;
+            margin: 24px 0;
+            border-left: 4px solid var(--primary-color);
+            background: var(--bg-secondary);
+        }
+        
+        .info-box h4 {
+            margin-bottom: 8px;
+            color: var(--primary-color);
+        }
+        
+        .info-box p {
+            margin: 0;
+            color: var(--text-secondary);
+        }
+        
+        /* Flow Diagram */
+        .flow-diagram {
+            background: var(--bg-secondary);
+            padding: 24px;
+            border-radius: 8px;
+            margin: 32px 0;
+            border: 1px solid var(--border-color);
+        }
+        
+        .flow-step {
+            background: var(--bg-primary);
+            padding: 16px;
+            margin: 12px 0;
+            border-left: 4px solid var(--primary-color);
+            border-radius: 4px;
+        }
+        
+        .flow-step h5 {
+            margin-bottom: 8px;
+            color: var(--primary-color);
+            font-weight: 600;
+        }
+        
+        /* Responsive */
+        @media (max-width: 768px) {
+            .blog-title {
+                font-size: 2rem;
+            }
+            
+            .article-content h2 {
+                font-size: 1.5rem;
+            }
+            
+            .article-content h3 {
+                font-size: 1.25rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1 class="blog-title">Detección de Objetos con YOLO</h1>
+            <p class="blog-subtitle">Sistema de Seguimiento de Video - Etapa 1: Detección y Clasificación de Objetos</p>
+            <div class="blog-meta">
+                <span><i class="fas fa-calendar-alt"></i> 2025-12-11</span>
+                <span><i class="fas fa-tag"></i> Visión por Computador</span>
+                <span><i class="fas fa-university"></i> Universidad Nacional de Colombia</span>
+            </div>
+        </header>
+
+        <article class="article-content">
+            <!-- Introducción -->
+            <h2>1. Introducción</h2>
+            
+            <h3>1.1 Contexto del Problema</h3>
+            <p>
+                La detección de objetos en video es una tarea fundamental en visión por computador con aplicaciones 
+                extensas en seguridad, vigilancia, análisis de tráfico, robótica y sistemas de asistencia. Esta etapa 
+                inicial del sistema de seguimiento de video se enfoca en identificar y clasificar objetos presentes 
+                en cada fotograma del video utilizando técnicas de deep learning.
+            </p>
+            
+            <p>
+                En este proyecto, implementamos un sistema de detección de objetos basado en YOLO (You Only Look Once), 
+                un modelo de detección en tiempo real que combina la localización y clasificación de objetos en una 
+                sola pasada de red neuronal. El sistema procesa videos completos, detecta múltiples clases de objetos 
+                simultáneamente, y genera estadísticas detalladas sobre las detecciones realizadas.
+            </p>
+
+            <h3>1.2 Motivación</h3>
+            <p>
+                La detección precisa de objetos es el primer paso crítico en cualquier sistema de seguimiento de video. 
+                Esta etapa proporciona:
+            </p>
+            <ul>
+                <li><strong>Localización espacial:</strong> Coordenadas de bounding boxes para cada objeto detectado.</li>
+                <li><strong>Clasificación:</strong> Identificación de la clase de cada objeto (persona, vehículo, etc.).</li>
+                <li><strong>Confianza:</strong> Nivel de certeza de cada detección.</li>
+                <li><strong>Base para seguimiento:</strong> Información necesaria para etapas posteriores de tracking.</li>
+            </ul>
+
+            <div class="info-box">
+                <h4><i class="fas fa-bullseye"></i> Objetivos de la Etapa 1</h4>
+                <p>
+                    <strong>Detección en tiempo real:</strong> Procesar videos completos detectando objetos en cada fotograma 
+                    con alta precisión y velocidad.<br><br>
+                    <strong>Clasificación multi-clase:</strong> Identificar y clasificar múltiples tipos de objetos simultáneamente 
+                    (personas, vehículos, objetos deportivos, etc.).<br><br>
+                    <strong>Análisis estadístico:</strong> Generar métricas y visualizaciones que permitan entender el comportamiento 
+                    de las detecciones a lo largo del video.
+                </p>
+            </div>
+
+            <!-- Marco Teórico -->
+            <h2>2. Marco Teórico</h2>
+            
+            <h3>2.1 YOLO (You Only Look Once)</h3>
+            <p>
+                YOLO es una arquitectura de red neuronal convolucional diseñada para detección de objetos en tiempo real. 
+                A diferencia de métodos tradicionales que requieren múltiples pasadas (como R-CNN), YOLO divide la imagen 
+                en una cuadrícula y predice bounding boxes y clases de objetos en una sola evaluación de la red.
+            </p>
+            
+            <h4>Ventajas de YOLO</h4>
+            <ul>
+                <li><strong>Velocidad:</strong> Procesamiento en tiempo real (30+ FPS en hardware moderno)</li>
+                <li><strong>Detección global:</strong> Ve toda la imagen de una vez, reduciendo falsos positivos</li>
+                <li><strong>Generalización:</strong> Aprende representaciones generalizables de objetos</li>
+                <li><strong>Múltiples objetos:</strong> Detecta múltiples objetos de diferentes clases simultáneamente</li>
+            </ul>
+
+            <h3>2.2 Arquitectura YOLOv8</h3>
+            <p>
+                YOLOv8 es la versión más reciente de la familia YOLO, introducida por Ultralytics. Mejora sobre versiones 
+                anteriores con:
+            </p>
+            <ul>
+                <li><strong>Backbone mejorado:</strong> CSPDarknet53 con mejor extracción de características</li>
+                <li><strong>Neck optimizado:</strong> Path Aggregation Network (PAN) para mejor fusión de características</li>
+                <li><strong>Head sin anclas:</strong> Diseño anchor-free que simplifica el entrenamiento</li>
+                <li><strong>Múltiples escalas:</strong> Detección en diferentes niveles de la pirámide de características</li>
+            </ul>
+
+            <h3>2.3 Proceso de Detección</h3>
+            <p>
+                El proceso de detección en YOLO sigue estos pasos:
+            </p>
+            <ol>
+                <li><strong>Preprocesamiento:</strong> La imagen se redimensiona a un tamaño fijo (típicamente 640×640)</li>
+                <li><strong>Inferencia:</strong> La red procesa la imagen y genera predicciones en formato de tensor</li>
+                <li><strong>Post-procesamiento:</strong> Se aplican técnicas como Non-Maximum Suppression (NMS) para eliminar 
+                detecciones duplicadas</li>
+                <li><strong>Filtrado por confianza:</strong> Se eliminan detecciones con confianza menor al umbral establecido</li>
+            </ol>
+
+            <h3>2.4 Non-Maximum Suppression (NMS)</h3>
+            <p>
+                NMS es una técnica crítica para eliminar detecciones redundantes. Cuando múltiples bounding boxes se superponen 
+                para el mismo objeto, NMS mantiene solo la detección con mayor confianza y elimina las demás. El proceso:
+            </p>
+            <ol>
+                <li>Ordenar detecciones por confianza (de mayor a menor)</li>
+                <li>Seleccionar la detección con mayor confianza</li>
+                <li>Eliminar todas las detecciones con IoU (Intersection over Union) mayor a un umbral (típicamente 0.5)</li>
+                <li>Repetir hasta que no queden detecciones por procesar</li>
+            </ol>
+
+            <!-- Metodología -->
+            <h2>3. Metodología</h2>
+
+            <h3>3.1 Implementación del Sistema</h3>
+            
+            <div class="flow-diagram">
+                <h4>Pipeline de Detección de Objetos</h4>
+                <div class="flow-step">
+                    <h5>1. Carga del Modelo</h5>
+                    <p>Inicialización del modelo YOLOv8n pre-entrenado usando la biblioteca Ultralytics.</p>
+                </div>
+                <div class="flow-step">
+                    <h5>2. Procesamiento de Video</h5>
+                    <p>Lectura frame por frame del video de entrada usando OpenCV.</p>
+                </div>
+                <div class="flow-step">
+                    <h5>3. Detección de Objetos</h5>
+                    <p>Aplicación del modelo YOLO a cada frame con umbral de confianza de 0.25.</p>
+                </div>
+                <div class="flow-step">
+                    <h5>4. Anotación Visual</h5>
+                    <p>Dibujo de bounding boxes y etiquetas sobre cada frame detectado.</p>
+                </div>
+                <div class="flow-step">
+                    <h5>5. Acumulación de Estadísticas</h5>
+                    <p>Registro de detecciones por frame, clase y métricas de rendimiento.</p>
+                </div>
+                <div class="flow-step">
+                    <h5>6. Generación de Resultados</h5>
+                    <p>Exportación de video anotado, estadísticas en JSON y visualizaciones.</p>
+                </div>
+            </div>
+
+            <h3>3.2 Parámetros de Configuración</h3>
+            <p>
+                El sistema fue configurado con los siguientes parámetros:
+            </p>
+            <ul>
+                <li><strong>Modelo:</strong> YOLOv8n (nano) - versión ligera optimizada para velocidad</li>
+                <li><strong>Umbral de confianza:</strong> 0.25 - balance entre precisión y recall</li>
+                <li><strong>Dispositivo:</strong> CPU - procesamiento en CPU estándar</li>
+                <li><strong>Formato de salida:</strong> MP4 con codec H.264</li>
+            </ul>
+
+            <h3>3.3 Métricas de Evaluación</h3>
+            <p>
+                Para evaluar el desempeño del sistema, se calculan las siguientes métricas:
+            </p>
+
+            <h4>Métricas de Rendimiento</h4>
+            <ul>
+                <li><strong>FPS (Frames Per Second):</strong> Velocidad de procesamiento del sistema</li>
+                <li><strong>Tiempo total:</strong> Duración del procesamiento completo del video</li>
+                <li><strong>Frames procesados:</strong> Número total de frames analizados</li>
+            </ul>
+
+            <h4>Métricas de Detección</h4>
+            <ul>
+                <li><strong>Total de detecciones:</strong> Número absoluto de objetos detectados en todo el video</li>
+                <li><strong>Promedio por frame:</strong> Media aritmética de detecciones por frame</li>
+                <li><strong>Desviación estándar:</strong> Variabilidad en el número de detecciones</li>
+                <li><strong>Distribución por clase:</strong> Conteo y porcentaje de cada clase de objeto detectada</li>
+            </ul>
+
+            <!-- Resultados -->
+            <h2>4. Resultados</h2>
+
+            <h3>4.1 Información General del Procesamiento</h3>
+            
+            <div class="table-container">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Métrica</th>
+                            <th>Valor</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>Fecha y Hora de Procesamiento</td>
+                            <td>2025-12-11 20:06:32</td>
+                        </tr>
+                        <tr>
+                            <td>Total de Frames</td>
+                            <td>647</td>
+                        </tr>
+                        <tr>
+                            <td>Frames Procesados</td>
+                            <td>647</td>
+                        </tr>
+                        <tr>
+                            <td>Tiempo de Procesamiento</td>
+                            <td>25.31 segundos</td>
+                        </tr>
+                        <tr style="background: #d1fae5;">
+                            <td><strong>Velocidad de Procesamiento</strong></td>
+                            <td><strong>25.56 FPS</strong></td>
+                        </tr>
+                        <tr>
+                            <td>Modelo Utilizado</td>
+                            <td>YOLOv8n.pt</td>
+                        </tr>
+                        <tr>
+                            <td>Umbral de Confianza</td>
+                            <td>0.25</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <div class="info-box">
+                <h4><i class="fas fa-tachometer-alt"></i> Análisis de Rendimiento</h4>
+                <p>
+                    El sistema procesó el video completo a una velocidad de <strong>25.56 FPS</strong>, lo que indica 
+                    un rendimiento adecuado para procesamiento en tiempo real. El tiempo total de procesamiento de 
+                    25.31 segundos para 647 frames demuestra la eficiencia del modelo YOLOv8n optimizado.
+                </p>
+            </div>
+
+            <h3>4.2 Estadísticas de Detección</h3>
+            
+            <div class="table-container">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Métrica</th>
+                            <th>Valor</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>Total de Detecciones</td>
+                            <td>420</td>
+                        </tr>
+                        <tr>
+                            <td>Promedio por Frame</td>
+                            <td>0.65</td>
+                        </tr>
+                        <tr>
+                            <td>Desviación Estándar</td>
+                            <td>0.94</td>
+                        </tr>
+                        <tr>
+                            <td>Máximo en un Frame</td>
+                            <td>5</td>
+                        </tr>
+                        <tr>
+                            <td>Mínimo en un Frame</td>
+                            <td>0</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <div class="image-container">
+                <img src="results/etapa1/estadisticas_deteccion.png" alt="Estadísticas de detección">
+                <p class="image-caption">
+                    Figura 1: Visualización de estadísticas de detección. Se muestran la distribución de detecciones 
+                    por frame, detecciones por clase, timeline de detecciones y métricas resumen.
+                </p>
+            </div>
+
+            <h3>4.3 Distribución por Clase de Objeto</h3>
+            
+            <p>
+                El sistema detectó 12 clases diferentes de objetos a lo largo del video. La siguiente tabla muestra 
+                la distribución detallada:
+            </p>
+
+            <div class="table-container">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Clase</th>
+                            <th>Cantidad</th>
+                            <th>Porcentaje</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr style="background: #d1fae5;">
+                            <td><strong>person</strong></td>
+                            <td><strong>221</strong></td>
+                            <td><strong>52.62%</strong></td>
+                        </tr>
+                        <tr>
+                            <td>car</td>
+                            <td>86</td>
+                            <td>20.48%</td>
+                        </tr>
+                        <tr>
+                            <td>bicycle</td>
+                            <td>64</td>
+                            <td>15.24%</td>
+                        </tr>
+                        <tr>
+                            <td>cell phone</td>
+                            <td>14</td>
+                            <td>3.33%</td>
+                        </tr>
+                        <tr>
+                            <td>kite</td>
+                            <td>11</td>
+                            <td>2.62%</td>
+                        </tr>
+                        <tr>
+                            <td>boat</td>
+                            <td>7</td>
+                            <td>1.67%</td>
+                        </tr>
+                        <tr>
+                            <td>motorcycle</td>
+                            <td>5</td>
+                            <td>1.19%</td>
+                        </tr>
+                        <tr>
+                            <td>skateboard</td>
+                            <td>3</td>
+                            <td>0.71%</td>
+                        </tr>
+                        <tr>
+                            <td>tennis racket</td>
+                            <td>3</td>
+                            <td>0.71%</td>
+                        </tr>
+                        <tr>
+                            <td>bus</td>
+                            <td>3</td>
+                            <td>0.71%</td>
+                        </tr>
+                        <tr>
+                            <td>sports ball</td>
+                            <td>2</td>
+                            <td>0.48%</td>
+                        </tr>
+                        <tr>
+                            <td>truck</td>
+                            <td>1</td>
+                            <td>0.24%</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <div class="info-box">
+                <h4><i class="fas fa-chart-pie"></i> Análisis de Distribución</h4>
+                <p>
+                    <strong>Clase dominante:</strong> Las personas representan más del 50% de las detecciones (221 detecciones), 
+                    lo cual es esperado en videos de escenas urbanas o públicas.<br><br>
+                    <strong>Vehículos:</strong> La combinación de carros (86), bicicletas (64), motocicletas (5), buses (3) y 
+                    camiones (1) representa el 37.14% del total, mostrando una diversidad de medios de transporte.<br><br>
+                    <strong>Objetos diversos:</strong> El sistema también detectó objetos más pequeños y específicos como 
+                    teléfonos celulares, cometas, botes y objetos deportivos, demostrando la versatilidad del modelo.
+                </p>
+            </div>
+
+            <h3>4.4 Visualizaciones de Detección</h3>
+            
+            <div class="image-container">
+                <img src="results/etapa1/frames_representativos.png" alt="Frames representativos con detecciones">
+                <p class="image-caption">
+                    Figura 2: Frames representativos del video mostrando las detecciones realizadas. Cada bounding box 
+                    está etiquetado con la clase del objeto y su nivel de confianza.
+                </p>
+            </div>
+
+            <div class="image-container">
+                <img src="results/etapa1/comparison_image.png" alt="Comparación imagen original vs detectada">
+                <p class="image-caption">
+                    Figura 3: Comparación entre la imagen original y la imagen con detecciones aplicadas. Se observa 
+                    la precisión de las bounding boxes y las etiquetas de clasificación.
+                </p>
+            </div>
+
+            <div class="image-container">
+                <img src="results/etapa1/test_image_detected.jpg" alt="Imagen de prueba con detecciones">
+                <p class="image-caption">
+                    Figura 4: Resultado de detección sobre imagen de prueba. El sistema identifica correctamente múltiples 
+                    objetos con sus respectivas clases y niveles de confianza.
+                </p>
+            </div>
+
+            <div class="video-container">
+                <video controls width="100%" style="max-width: 800px;">
+                    <source src="results/etapa1/person-bicycle-car-detection_detected_web.mp4" type="video/mp4">
+                    Tu navegador no soporta el elemento de video.
+                </video>
+                <p class="image-caption">
+                    Figura 5: Video completo procesado con detecciones de objetos. El video muestra el resultado final 
+                    del sistema de detección aplicado a cada frame, con bounding boxes y etiquetas de clasificación 
+                    superpuestas en tiempo real. Se pueden observar las detecciones de personas, vehículos, bicicletas 
+                    y otros objetos a lo largo de toda la secuencia.
+                </p>
+            </div>
+
+            <!-- Análisis y Discusión -->
+            <h2>5. Análisis y Discusión</h2>
+
+            <h3>5.1 Rendimiento del Sistema</h3>
+            
+            <p>
+                El sistema demostró un rendimiento sólido en términos de velocidad y precisión:
+            </p>
+            <ul>
+                <li><strong>Velocidad:</strong> Con 25.56 FPS, el sistema es capaz de procesar videos en tiempo real, 
+                lo cual es esencial para aplicaciones prácticas de seguimiento.</li>
+                <li><strong>Eficiencia:</strong> El modelo YOLOv8n (nano) ofrece un buen balance entre velocidad y 
+                precisión, siendo adecuado para aplicaciones que requieren procesamiento rápido.</li>
+                <li><strong>Completitud:</strong> Se procesaron exitosamente todos los 647 frames del video sin pérdidas.</li>
+            </ul>
+
+            <h3>5.2 Calidad de las Detecciones</h3>
+            
+            <p>
+                El análisis de las detecciones revela varios aspectos importantes:
+            </p>
+            <ul>
+                <li><strong>Diversidad de clases:</strong> El sistema detectó 12 clases diferentes, desde objetos grandes 
+                (personas, vehículos) hasta objetos pequeños (teléfonos, pelotas deportivas).</li>
+                <li><strong>Distribución temporal:</strong> El promedio de 0.65 detecciones por frame con una desviación 
+                estándar de 0.94 indica variabilidad en la presencia de objetos a lo largo del video, lo cual es natural 
+                en escenas dinámicas.</li>
+                <li><strong>Picos de detección:</strong> El máximo de 5 detecciones en un frame sugiere que el sistema puede 
+                manejar escenas con múltiples objetos simultáneamente.</li>
+            </ul>
+
+            <h3>5.3 Limitaciones y Consideraciones</h3>
+            
+            <p>
+                Aunque el sistema funcionó correctamente, es importante considerar las siguientes limitaciones:
+            </p>
+            <ul>
+                <li><strong>Umbral de confianza:</strong> El umbral de 0.25 puede generar falsos positivos en algunos casos, 
+                especialmente con objetos pequeños o parcialmente ocluidos.</li>
+                <li><strong>Modelo ligero:</strong> YOLOv8n prioriza velocidad sobre precisión. Para aplicaciones que requieren 
+                mayor precisión, se podría considerar YOLOv8s o YOLOv8m.</li>
+                <li><strong>Procesamiento en CPU:</strong> El uso de CPU limita la velocidad. El uso de GPU podría aumentar 
+                significativamente el FPS.</li>
+                <li><strong>Oclusión:</strong> Objetos parcialmente ocluidos pueden no ser detectados o ser detectados con 
+                menor confianza.</li>
+            </ul>
+
+            <h3>5.4 Aplicaciones Prácticas</h3>
+            
+            <p>
+                Los resultados de esta etapa sientan las bases para aplicaciones prácticas como:
+            </p>
+            <ul>
+                <li><strong>Seguimiento de objetos:</strong> Las detecciones pueden ser utilizadas como entrada para algoritmos 
+                de tracking (Kalman Filter, DeepSORT, etc.) en etapas posteriores.</li>
+                <li><strong>Análisis de tráfico:</strong> La detección de vehículos y personas permite análisis de flujo y 
+                comportamiento en espacios públicos.</li>
+                <li><strong>Vigilancia:</strong> Detección automática de personas y objetos de interés en sistemas de seguridad.</li>
+                <li><strong>Análisis deportivo:</strong> Detección de jugadores, balones y equipamiento en videos deportivos.</li>
+            </ul>
+
+            <!-- Conclusiones -->
+            <h2>6. Conclusiones</h2>
+            
+            <p>
+                La Etapa 1 de detección de objetos se completó exitosamente, estableciendo una base sólida para el sistema 
+                de seguimiento de video. Las principales conclusiones son:
+            </p>
+
+            <ol>
+                <li>
+                    <strong>Rendimiento en tiempo real:</strong> El sistema procesó el video a 25.56 FPS, demostrando capacidad 
+                    para aplicaciones en tiempo real. El tiempo total de procesamiento de 25.31 segundos para 647 frames es 
+                    eficiente y práctico.
+                </li>
+                <li>
+                    <strong>Detección multi-clase exitosa:</strong> Se detectaron 420 objetos distribuidos en 12 clases diferentes, 
+                    con personas siendo la clase más frecuente (52.62%), seguida de vehículos (20.48%) y bicicletas (15.24%).
+                </li>
+                <li>
+                    <strong>Versatilidad del modelo:</strong> YOLOv8n demostró capacidad para detectar tanto objetos grandes 
+                    (personas, vehículos) como objetos pequeños (teléfonos, pelotas), aunque con mayor frecuencia en objetos 
+                    más prominentes.
+                </li>
+                <li>
+                    <strong>Variabilidad temporal:</strong> El análisis muestra variabilidad natural en las detecciones a lo 
+                    largo del video, con un promedio de 0.65 detecciones por frame y picos de hasta 5 detecciones simultáneas.
+                </li>
+                <li>
+                    <strong>Base para seguimiento:</strong> Las detecciones generadas proporcionan la información necesaria 
+                    (bounding boxes, clases, confianzas) para implementar algoritmos de seguimiento en etapas posteriores.
+                </li>
+                <li>
+                    <strong>Calidad de resultados:</strong> Las visualizaciones muestran bounding boxes precisos y 
+                    clasificaciones correctas, validando la efectividad del sistema implementado.
+                </li>
+            </ol>
+
+            <p>
+                El sistema de detección implementado cumple con los objetivos establecidos y proporciona una base sólida para 
+                las siguientes etapas del proyecto de seguimiento de video. La combinación de velocidad, precisión y versatilidad 
+                hace que YOLOv8 sea una elección adecuada para este tipo de aplicaciones.
+            </p>
+
+            <!-- Referencias -->
+            <h2>7. Referencias</h2>
+            
+            <ol>
+                <li>
+                    Redmon, J., Divvala, S., Girshick, R., & Farhadi, A. (2016). <em>You Only Look Once: Unified, 
+                    Real-Time Object Detection</em>. Proceedings of the IEEE Conference on Computer Vision and Pattern 
+                    Recognition (CVPR).
+                </li>
+                <li>
+                    Redmon, J., & Farhadi, A. (2017). <em>YOLO9000: Better, Faster, Stronger</em>. Proceedings of the 
+                    IEEE Conference on Computer Vision and Pattern Recognition (CVPR).
+                </li>
+                <li>
+                    Redmon, J., & Farhadi, A. (2018). <em>YOLOv3: An Incremental Improvement</em>. arXiv preprint 
+                    arXiv:1804.02767.
+                </li>
+                <li>
+                    Bochkovskiy, A., Wang, C. Y., & Liao, H. Y. M. (2020). <em>YOLOv4: Optimal Speed and Accuracy of 
+                    Object Detection</em>. Proceedings of the IEEE/CVF Conference on Computer Vision and Pattern Recognition.
+                </li>
+                <li>
+                    Ultralytics. (2023). <em>YOLOv8 Documentation</em>. 
+                    <a href="https://docs.ultralytics.com" target="_blank" style="color: var(--primary-color);">https://docs.ultralytics.com</a>
+                </li>
+                <li>
+                    Jocher, G., Chaurasia, A., & Qiu, J. (2023). <em>Ultralytics YOLO</em>. 
+                    <a href="https://github.com/ultralytics/ultralytics" target="_blank" style="color: var(--primary-color);">https://github.com/ultralytics/ultralytics</a>
+                </li>
+                <li>
+                    Szeliski, R. (2022). <em>Computer Vision: Algorithms and Applications</em> (2nd ed.). 
+                    Springer. Chapter 5: Feature Detection and Matching.
+                </li>
+                <li>
+                    Goodfellow, I., Bengio, Y., & Courville, A. (2016). <em>Deep Learning</em>. MIT Press. 
+                    Chapter 9: Convolutional Networks.
+                </li>
+            </ol>
+
+        </article>
+    </div>
+</body>
+</html>
+

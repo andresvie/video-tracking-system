@@ -1,0 +1,36 @@
+# ============================================================================
+# Requirements MÍNIMO - Detección y Seguimiento de Objetos
+# Para instalación rápida y ligera
+# ============================================================================
+
+# Core - Detección de objetos
+ultralytics>=8.0.0
+torch>=2.0.0
+torchvision>=0.15.0
+
+# Procesamiento de imágenes
+opencv-python==4.10.0.84
+numpy==1.26.4
+
+# Visualización básica
+matplotlib==3.9.2
+seaborn==0.13.2
+
+# Utilidades
+tqdm==4.67.1
+Pillow==10.4.0
+
+# Notebooks (opcional, comentar si no usas)
+jupyter==1.1.1
+ipywidgets==8.1.5
+SoccerNet
+
+# ============================================================================
+# INSTALACIÓN RÁPIDA
+# ============================================================================
+# 
+# pip install -r requirements.txt
+#
+# Tiempo estimado: 5-10 minutos
+# Espacio en disco: ~2 GB
+# ============================================================================
