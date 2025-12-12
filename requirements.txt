@@ -16,9 +16,18 @@ numpy==1.26.4
 matplotlib==3.9.2
 seaborn==0.13.2
 
+# Tracking - Seguimiento de objetos
+scipy>=1.11.0
+filterpy>=1.4.5
+
 # Utilidades
 tqdm==4.67.1
 Pillow==10.4.0
+
+# Testing
+pytest>=7.4.0
+pytest-mock>=3.12.0
+pytest-cov>=4.1.0
 
 # Notebooks (opcional, comentar si no usas)
 jupyter==1.1.1

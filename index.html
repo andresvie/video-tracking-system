@@ -340,8 +340,8 @@
 <body>
     <div class="container">
         <header>
-            <h1 class="blog-title">Detección de Objetos con YOLO</h1>
-            <p class="blog-subtitle">Sistema de Seguimiento de Video - Etapa 1: Detección y Clasificación de Objetos</p>
+            <h1 class="blog-title">Sistema de Detección, Seguimiento y Conteo de Objetos</h1>
+            <p class="blog-subtitle">Pipeline Integrado: Detección con YOLO, Seguimiento con Flujo Óptico y Conteo con Líneas Virtuales</p>
             <div class="blog-meta">
                 <span><i class="fas fa-calendar-alt"></i> 2025-12-11</span>
                 <span><i class="fas fa-tag"></i> Visión por Computador</span>
@@ -355,17 +355,30 @@
             
             <h3>1.1 Contexto del Problema</h3>
             <p>
-                La detección de objetos en video es una tarea fundamental en visión por computador con aplicaciones 
-                extensas en seguridad, vigilancia, análisis de tráfico, robótica y sistemas de asistencia. Esta etapa 
-                inicial del sistema de seguimiento de video se enfoca en identificar y clasificar objetos presentes 
-                en cada fotograma del video utilizando técnicas de deep learning.
+                La detección, seguimiento y conteo de objetos en video es una tarea fundamental en visión por computador con aplicaciones 
+                extensas en seguridad, vigilancia, análisis de tráfico, robótica y sistemas de asistencia. Este proyecto implementa 
+                un sistema completo de seguimiento de video que consta de tres etapas principales: detección de objetos utilizando 
+                técnicas de deep learning, seguimiento temporal mediante flujo óptico, y conteo mediante líneas virtuales.
             </p>
             
             <p>
-                En este proyecto, implementamos un sistema de detección de objetos basado en YOLO (You Only Look Once), 
+                En la etapa de <strong>Detección de Objetos</strong>, implementamos un sistema de detección de objetos basado en YOLO (You Only Look Once), 
                 un modelo de detección en tiempo real que combina la localización y clasificación de objetos en una 
                 sola pasada de red neuronal. El sistema procesa videos completos, detecta múltiples clases de objetos 
                 simultáneamente, y genera estadísticas detalladas sobre las detecciones realizadas.
+            </p>
+
+            <p>
+                En la etapa de <strong>Seguimiento de Objetos</strong>, utilizamos técnicas de flujo óptico (Lucas-Kanade y Farneback) para realizar 
+                el seguimiento temporal de los objetos detectados, asignando identificadores únicos y manteniendo la consistencia 
+                de identidad a lo largo de múltiples frames. Esto permite analizar trayectorias, comportamientos y patrones 
+                de movimiento de los objetos en el video.
+            </p>
+
+            <p>
+                En la etapa de <strong>Conteo de Vehículos</strong>, implementamos un sistema de conteo automático mediante líneas virtuales que 
+                detecta cuando los vehículos rastreados cruzan líneas de referencia. El sistema proporciona conteo por tipo de vehículo, 
+                dirección de movimiento, y análisis temporal del flujo de tráfico, completando el pipeline integrado de análisis de video.
             </p>
 
             <h3>1.2 Motivación</h3>
@@ -381,14 +394,16 @@
             </ul>
 
             <div class="info-box">
-                <h4><i class="fas fa-bullseye"></i> Objetivos de la Etapa 1</h4>
+                <h4><i class="fas fa-bullseye"></i> Objetivos del Sistema</h4>
                 <p>
-                    <strong>Detección en tiempo real:</strong> Procesar videos completos detectando objetos en cada fotograma 
-                    con alta precisión y velocidad.<br><br>
-                    <strong>Clasificación multi-clase:</strong> Identificar y clasificar múltiples tipos de objetos simultáneamente 
-                    (personas, vehículos, objetos deportivos, etc.).<br><br>
-                    <strong>Análisis estadístico:</strong> Generar métricas y visualizaciones que permitan entender el comportamiento 
-                    de las detecciones a lo largo del video.
+                    <strong>Detección de Objetos:</strong> Procesar videos completos detectando objetos en cada fotograma 
+                    con alta precisión y velocidad, identificando múltiples clases de objetos simultáneamente y generando 
+                    métricas detalladas.<br><br>
+                    <strong>Seguimiento de Objetos:</strong> Asignar identificadores únicos a objetos detectados, mantener 
+                    la consistencia de identidad a lo largo del tiempo, y generar trayectorias para análisis de comportamiento 
+                    y movimiento.<br><br>
+                    <strong>Conteo de Vehículos:</strong> Contar automáticamente vehículos que cruzan líneas virtuales, 
+                    clasificar por tipo de vehículo, determinar dirección de movimiento, y generar análisis temporal del flujo de tráfico.
                 </p>
             </div>
 
@@ -801,11 +816,11 @@
                 <li><strong>Análisis deportivo:</strong> Detección de jugadores, balones y equipamiento en videos deportivos.</li>
             </ul>
 
-            <!-- Conclusiones -->
-            <h2>6. Conclusiones</h2>
+            <!-- Conclusiones Detección de Objetos -->
+            <h2>6. Conclusiones de la Detección de Objetos</h2>
             
             <p>
-                La Etapa 1 de detección de objetos se completó exitosamente, estableciendo una base sólida para el sistema 
+                La etapa de Detección de Objetos se completó exitosamente, estableciendo una base sólida para el sistema 
                 de seguimiento de video. Las principales conclusiones son:
             </p>
 
@@ -844,8 +859,934 @@
                 hace que YOLOv8 sea una elección adecuada para este tipo de aplicaciones.
             </p>
 
+            <!-- Seguimiento de Objetos -->
+            <h2>7. Seguimiento de Objetos con Flujo Óptico</h2>
+
+            <h3>7.1 Introducción al Seguimiento</h3>
+            <p>
+                La etapa de Seguimiento de Objetos se enfoca en el seguimiento temporal de objetos detectados en la etapa de Detección de Objetos. 
+                Utilizando técnicas de flujo óptico, el sistema asigna identificadores únicos a cada objeto y 
+                mantiene su rastreo a lo largo de múltiples frames, permitiendo analizar el movimiento y comportamiento 
+                de los objetos en el video.
+            </p>
+
+            <p>
+                El seguimiento de objetos es esencial para aplicaciones que requieren:
+            </p>
+            <ul>
+                <li><strong>Análisis de trayectorias:</strong> Seguimiento del movimiento de objetos a lo largo del tiempo.</li>
+                <li><strong>Identificación consistente:</strong> Mantener el mismo ID para un objeto a través de múltiples frames.</li>
+                <li><strong>Análisis de comportamiento:</strong> Estudiar patrones de movimiento y interacciones entre objetos.</li>
+                <li><strong>Métricas de rendimiento:</strong> Evaluar la calidad y estabilidad del seguimiento.</li>
+            </ul>
+
+            <h3>7.2 Métodos de Flujo Óptico Implementados</h3>
+            <p>
+                Se implementaron y compararon dos métodos de flujo óptico para el seguimiento de objetos:
+            </p>
+
+            <h4>7.2.1 Lucas-Kanade</h4>
+            <p>
+                El método Lucas-Kanade es un algoritmo de flujo óptico basado en características que calcula el movimiento 
+                de puntos de interés entre frames consecutivos. Es eficiente y adecuado para seguimiento en tiempo real.
+            </p>
+            <ul>
+                <li><strong>Ventajas:</strong> Alta velocidad de procesamiento, adecuado para aplicaciones en tiempo real.</li>
+                <li><strong>Características:</strong> Utiliza una ventana espacial para calcular el flujo óptico de manera local.</li>
+                <li><strong>Aplicación:</strong> Ideal para objetos con movimiento suave y predecible.</li>
+            </ul>
+
+            <h4>7.2.2 Farneback</h4>
+            <p>
+                El método Farneback es un algoritmo de flujo óptico denso que calcula el movimiento para todos los píxeles 
+                de la imagen. Proporciona información más completa pero requiere mayor poder computacional.
+            </p>
+            <ul>
+                <li><strong>Ventajas:</strong> Flujo óptico denso, mayor información sobre el movimiento.</li>
+                <li><strong>Características:</strong> Calcula el flujo para toda la imagen, no solo puntos de interés.</li>
+                <li><strong>Aplicación:</strong> Útil cuando se requiere información detallada del movimiento.</li>
+            </ul>
+
+            <h3>7.3 Información del Video Procesado</h3>
+            
+            <div class="table-container">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Propiedad</th>
+                            <th>Valor</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>Video</td>
+                            <td>store-aisle-detection.mp4</td>
+                        </tr>
+                        <tr>
+                            <td>Resolución</td>
+                            <td>720×404</td>
+                        </tr>
+                        <tr>
+                            <td>FPS Original</td>
+                            <td>59</td>
+                        </tr>
+                        <tr>
+                            <td>Total de Frames</td>
+                            <td>3921</td>
+                        </tr>
+                        <tr>
+                            <td>Duración</td>
+                            <td>66.46 segundos</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <h3>7.4 Estadísticas de Detección</h3>
+            <p>
+                Antes del seguimiento, el sistema detectó objetos en cada frame. Las estadísticas de detección son:
+            </p>
+
+            <div class="table-container">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Métrica</th>
+                            <th>Valor</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>Total de Detecciones</td>
+                            <td>63,375</td>
+                        </tr>
+                        <tr>
+                            <td>Promedio por Frame</td>
+                            <td>16.16</td>
+                        </tr>
+                        <tr>
+                            <td>Desviación Estándar</td>
+                            <td>4.27</td>
+                        </tr>
+                        <tr>
+                            <td>Máximo en un Frame</td>
+                            <td>26</td>
+                        </tr>
+                        <tr>
+                            <td>Mínimo en un Frame</td>
+                            <td>7</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <h4>7.4.1 Distribución por Clase de Objeto</h4>
+            
+            <div class="table-container">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Clase</th>
+                            <th>Cantidad</th>
+                            <th>Porcentaje</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr style="background: #d1fae5;">
+                            <td><strong>bowl</strong></td>
+                            <td><strong>42,533</strong></td>
+                            <td><strong>67.11%</strong></td>
+                        </tr>
+                        <tr>
+                            <td>person</td>
+                            <td>13,614</td>
+                            <td>21.48%</td>
+                        </tr>
+                        <tr>
+                            <td>cup</td>
+                            <td>4,435</td>
+                            <td>7.00%</td>
+                        </tr>
+                        <tr>
+                            <td>refrigerator</td>
+                            <td>2,556</td>
+                            <td>4.03%</td>
+                        </tr>
+                        <tr>
+                            <td>handbag</td>
+                            <td>138</td>
+                            <td>0.22%</td>
+                        </tr>
+                        <tr>
+                            <td>dining table</td>
+                            <td>66</td>
+                            <td>0.10%</td>
+                        </tr>
+                        <tr>
+                            <td>banana</td>
+                            <td>32</td>
+                            <td>0.05%</td>
+                        </tr>
+                        <tr>
+                            <td>chair</td>
+                            <td>1</td>
+                            <td>0.00%</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <h3>7.5 Resultados de Seguimiento</h3>
+
+            <h4>7.5.1 Método Lucas-Kanade</h4>
+            
+            <div class="table-container">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Métrica</th>
+                            <th>Valor</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>Objetos Únicos Rastreados</td>
+                            <td>233</td>
+                        </tr>
+                        <tr>
+                            <td>Tracks Activos Promedio</td>
+                            <td>18.47</td>
+                        </tr>
+                        <tr>
+                            <td>Duración Media de Tracks</td>
+                            <td>310.75 frames</td>
+                        </tr>
+                        <tr>
+                            <td>Duración Máxima</td>
+                            <td>3,918 frames</td>
+                        </tr>
+                        <tr>
+                            <td>Duración Mínima</td>
+                            <td>30 frames</td>
+                        </tr>
+                        <tr style="background: #d1fae5;">
+                            <td><strong>Tiempo de Procesamiento</strong></td>
+                            <td><strong>203.53 segundos</strong></td>
+                        </tr>
+                        <tr style="background: #d1fae5;">
+                            <td><strong>FPS de Procesamiento</strong></td>
+                            <td><strong>19.26 FPS</strong></td>
+                        </tr>
+                        <tr>
+                            <td>Total Rastreados</td>
+                            <td>274</td>
+                        </tr>
+                        <tr>
+                            <td>Tracks Perdidos</td>
+                            <td>247</td>
+                        </tr>
+                        <tr>
+                            <td>Cambios de ID</td>
+                            <td>0</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <div class="info-box">
+                <h4><i class="fas fa-tachometer-alt"></i> Análisis de Rendimiento - Lucas-Kanade</h4>
+                <p>
+                    El método Lucas-Kanade procesó el video a <strong>19.26 FPS</strong>, lo que representa aproximadamente 
+                    <strong>0.33x</strong> la velocidad del video original (59 FPS). Aunque no alcanza tiempo real, el 
+                    rendimiento es adecuado para procesamiento de videos pre-grabados. El tiempo total de procesamiento 
+                    de 203.53 segundos para 3921 frames demuestra la eficiencia del algoritmo.
+                </p>
+            </div>
+
+            <h4>7.5.2 Método Farneback</h4>
+            
+            <div class="table-container">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Métrica</th>
+                            <th>Valor</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>Objetos Únicos Rastreados</td>
+                            <td>233</td>
+                        </tr>
+                        <tr>
+                            <td>Tracks Activos Promedio</td>
+                            <td>18.47</td>
+                        </tr>
+                        <tr>
+                            <td>Duración Media de Tracks</td>
+                            <td>310.75 frames</td>
+                        </tr>
+                        <tr>
+                            <td>Duración Máxima</td>
+                            <td>3,918 frames</td>
+                        </tr>
+                        <tr>
+                            <td>Duración Mínima</td>
+                            <td>30 frames</td>
+                        </tr>
+                        <tr style="background: #fff3cd;">
+                            <td><strong>Tiempo de Procesamiento</strong></td>
+                            <td><strong>1847.24 segundos (30.79 min)</strong></td>
+                        </tr>
+                        <tr style="background: #fff3cd;">
+                            <td><strong>FPS de Procesamiento</strong></td>
+                            <td><strong>2.12 FPS</strong></td>
+                        </tr>
+                        <tr>
+                            <td>Total Rastreados</td>
+                            <td>274</td>
+                        </tr>
+                        <tr>
+                            <td>Tracks Perdidos</td>
+                            <td>247</td>
+                        </tr>
+                        <tr>
+                            <td>Cambios de ID</td>
+                            <td>0</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <div class="info-box">
+                <h4><i class="fas fa-exclamation-triangle"></i> Análisis de Rendimiento - Farneback</h4>
+                <p>
+                    El método Farneback procesó el video a <strong>2.12 FPS</strong>, lo que representa aproximadamente 
+                    <strong>0.04x</strong> la velocidad del video original. El tiempo total de procesamiento de 1847.24 
+                    segundos (30.79 minutos) es significativamente mayor que Lucas-Kanade debido a la naturaleza densa 
+                    del algoritmo, que calcula el flujo óptico para todos los píxeles de la imagen.
+                </p>
+            </div>
+
+            <h3>7.6 Comparación de Métodos</h3>
+            
+            <div class="table-container">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Métrica</th>
+                            <th>Lucas-Kanade</th>
+                            <th>Farneback</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>FPS de Procesamiento</td>
+                            <td style="background: #d1fae5;"><strong>19.26</strong></td>
+                            <td style="background: #fff3cd;">2.12</td>
+                        </tr>
+                        <tr>
+                            <td>Tiempo Total</td>
+                            <td style="background: #d1fae5;"><strong>203.53s (3.39 min)</strong></td>
+                            <td style="background: #fff3cd;">1847.24s (30.79 min)</td>
+                        </tr>
+                        <tr>
+                            <td>Objetos Rastreados</td>
+                            <td>233</td>
+                            <td>233</td>
+                        </tr>
+                        <tr>
+                            <td>Duración Media Tracks</td>
+                            <td>310.75 frames</td>
+                            <td>310.75 frames</td>
+                        </tr>
+                        <tr>
+                            <td>Cambios de ID</td>
+                            <td>0</td>
+                            <td>0</td>
+                        </tr>
+                        <tr>
+                            <td>Relación FPS (proc/video)</td>
+                            <td style="background: #d1fae5;"><strong>0.33x</strong></td>
+                            <td style="background: #fff3cd;">0.04x</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <div class="info-box">
+                <h4><i class="fas fa-balance-scale"></i> Comparación y Recomendaciones</h4>
+                <p>
+                    <strong>Lucas-Kanade:</strong> Recomendado para aplicaciones que requieren velocidad. Procesa aproximadamente 
+                    9 veces más rápido que Farneback, manteniendo la misma calidad de seguimiento (233 objetos rastreados, 
+                    0 cambios de ID). Ideal para procesamiento en tiempo real o análisis de grandes volúmenes de video.<br><br>
+                    <strong>Farneback:</strong> Útil cuando se requiere información detallada del flujo óptico denso. Sin embargo, 
+                    el costo computacional es significativamente mayor. Recomendado solo cuando la información densa del movimiento 
+                    es crítica para la aplicación.
+                </p>
+            </div>
+
+            <h3>7.7 Visualizaciones de Seguimiento</h3>
+            
+            <div class="image-container">
+                <img src="results/etapa2/store-aisle-detection_statistics.png" alt="Estadísticas de seguimiento">
+                <p class="image-caption">
+                    Figura 6: Estadísticas de seguimiento con método Lucas-Kanade. Se muestran métricas de rendimiento, 
+                    distribución de tracks activos, y análisis temporal del seguimiento.
+                </p>
+            </div>
+
+            <div class="image-container"
+            style="
+  width: 100%;
+  max-width: 600px;
+  height: 400px;
+  overflow: hidden;"
+            >
+                <img src="results/etapa2/store-aisle-detection_trajectories.png"
+                
+                 alt="Trayectorias de objetos">
+                <p class="image-caption">
+                    Figura 7: Visualización de trayectorias de objetos rastreados. Cada color representa un objeto único 
+                    con su ID asignado, mostrando el camino seguido a lo largo del video.
+                </p>
+            </div>
+
+            <div class="image-container">
+                <img src="results/etapa2/farneback/store-aisle-detection_farneback_statistics.png" alt="Estadísticas de seguimiento Farneback">
+                <p class="image-caption">
+                    Figura 8: Estadísticas de seguimiento con método Farneback. Comparación de métricas con el método 
+                    Lucas-Kanade.
+                </p>
+            </div>
+
+            <div class="image-container"
+            style="
+  width: 100%;
+  max-width: 600px;
+  height: 400px;
+  overflow: hidden;"
+            >
+                <img src="results/etapa2/farneback/store-aisle-detection_farneback_trajectories.png" alt="Trayectorias Farneback">
+                <p class="image-caption">
+                    Figura 9: Visualización de trayectorias con método Farneback. Aunque más lento, proporciona la misma 
+                    calidad de seguimiento que Lucas-Kanade.
+                </p>
+            </div>
+
+            <div class="video-container">
+                <video controls width="100%" style="max-width: 800px;">
+                    <source src="results/etapa2/store-aisle-detection_tracked_web.mp4" type="video/mp4">
+                    Tu navegador no soporta el elemento de video.
+                </video>
+                <p class="image-caption">
+                    Figura 10: Video completo procesado con seguimiento de objetos (Lucas-Kanade). El video muestra los 
+                    objetos detectados con sus IDs únicos y trayectorias visualizadas, demostrando la consistencia del 
+                    seguimiento a lo largo de toda la secuencia.
+                </p>
+            </div>
+
+            <h3>7.8 Análisis del Seguimiento de Objetos</h3>
+            
+            <h4>7.8.1 Calidad del Seguimiento</h4>
+            <p>
+                Ambos métodos lograron resultados consistentes:
+            </p>
+            <ul>
+                <li><strong>Consistencia de IDs:</strong> 0 cambios de ID en ambos métodos, indicando seguimiento estable.</li>
+                <li><strong>Cobertura:</strong> 233 objetos únicos rastreados de 274 detecciones totales, representando una 
+                tasa de confirmación del 85.0%.</li>
+                <li><strong>Duración de tracks:</strong> Duración media de 310.75 frames (aproximadamente 5.3 segundos a 59 FPS), 
+                con tracks que duran desde 30 frames hasta casi todo el video (3918 frames).</li>
+            </ul>
+
+            <h4>7.8.2 Desafíos y Limitaciones</h4>
+            <p>
+                Durante el seguimiento se identificaron los siguientes desafíos:
+            </p>
+            <ul>
+                <li><strong>Oclusión:</strong> Objetos que se ocultan temporalmente pueden perder su track, requiriendo 
+                re-identificación.</li>
+                <li><strong>Objetos similares:</strong> En escenas con múltiples objetos de la misma clase (como bowls), 
+                mantener la identidad correcta es desafiante.</li>
+                <li><strong>Velocidad de procesamiento:</strong> Farneback requiere significativamente más tiempo, limitando 
+                su uso en aplicaciones en tiempo real.</li>
+                <li><strong>Tracks perdidos:</strong> 247 tracks perdidos indican que algunos objetos no pudieron ser 
+                seguidos consistentemente, posiblemente debido a oclusión o movimiento rápido.</li>
+            </ul>
+
+            <h4>7.8.3 Aplicaciones Prácticas</h4>
+            <p>
+                El sistema de seguimiento implementado puede aplicarse en:
+            </p>
+            <ul>
+                <li><strong>Análisis de tráfico:</strong> Seguimiento de vehículos y personas en espacios públicos.</li>
+                <li><strong>Vigilancia:</strong> Monitoreo de objetos y personas de interés con identificación consistente.</li>
+                <li><strong>Análisis de comportamiento:</strong> Estudio de patrones de movimiento y trayectorias.</li>
+                <li><strong>Retail analytics:</strong> Análisis de flujo de clientes y productos en tiendas.</li>
+                <li><strong>Robótica:</strong> Seguimiento de objetos para manipulación y navegación.</li>
+            </ul>
+
+            <h3>7.9 Conclusiones del Seguimiento de Objetos</h3>
+            
+            <p>
+                La etapa de Seguimiento de Objetos se completó exitosamente, complementando la detección de objetos. 
+                Las principales conclusiones son:
+            </p>
+
+            <ol>
+                <li>
+                    <strong>Eficiencia de Lucas-Kanade:</strong> El método Lucas-Kanade demostró ser significativamente más 
+                    eficiente (19.26 FPS vs 2.12 FPS) mientras mantiene la misma calidad de seguimiento, siendo la opción 
+                    recomendada para la mayoría de aplicaciones.
+                </li>
+                <li>
+                    <strong>Calidad consistente:</strong> Ambos métodos lograron rastrear 233 objetos únicos con 0 cambios 
+                    de ID, demostrando seguimiento estable y confiable.
+                </li>
+                <li>
+                    <strong>Duración de tracks:</strong> La duración media de 310.75 frames indica que los objetos fueron 
+                    seguidos consistentemente a lo largo de segmentos significativos del video.
+                </li>
+                <li>
+                    <strong>Integración exitosa:</strong> La combinación de detección (YOLO) y seguimiento (flujo óptico) 
+                    crea un pipeline completo y funcional para análisis de video.
+                </li>
+                <li>
+                    <strong>Escalabilidad:</strong> El sistema puede procesar videos largos (3921 frames) manteniendo 
+                    consistencia en el seguimiento, aunque la velocidad depende del método elegido.
+                </li>
+                <li>
+                    <strong>Base para análisis avanzado:</strong> Las trayectorias generadas proporcionan la base para 
+                    análisis más complejos como predicción de movimiento, detección de anomalías, y análisis de comportamiento.
+                </li>
+            </ol>
+
+            <!-- Conteo de Vehículos -->
+            <h2>8. Conteo de Vehículos con Líneas Virtuales</h2>
+
+            <h3>8.1 Introducción al Conteo</h3>
+            <p>
+                La etapa de Conteo de Vehículos completa el sistema integrado, combinando detección (YOLO), seguimiento 
+                (flujo óptico) y conteo mediante líneas virtuales. Esta etapa permite contar automáticamente los vehículos 
+                que cruzan líneas de referencia definidas en el video, proporcionando métricas valiosas para análisis de tráfico.
+            </p>
+
+            <p>
+                El sistema de conteo utiliza:
+            </p>
+            <ul>
+                <li><strong>Líneas virtuales:</strong> Líneas de referencia configurables que se dibujan en el video.</li>
+                <li><strong>Detección de cruces:</strong> Identificación automática cuando un vehículo rastreado cruza una línea.</li>
+                <li><strong>Dirección de movimiento:</strong> Determinación de la dirección del cruce (arriba/abajo).</li>
+                <li><strong>Clasificación por tipo:</strong> Conteo diferenciado por tipo de vehículo (carro, camión, bus).</li>
+                <li><strong>Análisis temporal:</strong> Seguimiento del conteo a lo largo del tiempo.</li>
+            </ul>
+
+            <h3>8.2 Metodología de Conteo</h3>
+            <p>
+                El sistema implementa un algoritmo de conteo basado en líneas virtuales que funciona de la siguiente manera:
+            </p>
+            <ol>
+                <li><strong>Configuración de líneas:</strong> Se definen líneas de conteo mediante coordenadas de inicio y fin.</li>
+                <li><strong>Detección y seguimiento:</strong> Se detectan vehículos con YOLO y se rastrean con flujo óptico (Lucas-Kanade).</li>
+                <li><strong>Detección de cruces:</strong> Se calcula cuando un vehículo rastreado cruza una línea de conteo.</li>
+                <li><strong>Registro de eventos:</strong> Se registra el tipo de vehículo, dirección y momento del cruce.</li>
+                <li><strong>Agregación de estadísticas:</strong> Se generan métricas por línea, tipo de vehículo y tiempo.</li>
+            </ol>
+
+            <div class="info-box">
+                <h4><i class="fas fa-info-circle"></i> Configuración de Líneas</h4>
+                <p>
+                    Las líneas de conteo deben ubicarse perpendicularmente al flujo de tráfico para maximizar la precisión. 
+                    Se pueden configurar múltiples líneas para diferentes carriles o direcciones. En este proyecto se configuraron 
+                    2 líneas horizontales en el video de tráfico.
+                </p>
+            </div>
+
+            <h3>8.3 Información del Video Procesado</h3>
+            
+            <div class="table-container">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Propiedad</th>
+                            <th>Valor</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>Video</td>
+                            <td>traffic.mp4</td>
+                        </tr>
+                        <tr>
+                            <td>Resolución</td>
+                            <td>3840×2160</td>
+                        </tr>
+                        <tr>
+                            <td>FPS Original</td>
+                            <td>30</td>
+                        </tr>
+                        <tr>
+                            <td>Total de Frames</td>
+                            <td>1800</td>
+                        </tr>
+                        <tr>
+                            <td>Duración</td>
+                            <td>60.00 segundos</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <h3>8.4 Resultados del Conteo</h3>
+            
+            <div class="table-container">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Métrica</th>
+                            <th>Valor</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr style="background: #d1fae5;">
+                            <td><strong>Total de Vehículos Contados</strong></td>
+                            <td><strong>115</strong></td>
+                        </tr>
+                        <tr>
+                            <td>Tasa Promedio</td>
+                            <td>115.00 veh/min (1.92 veh/s)</td>
+                        </tr>
+                        <tr>
+                            <td>Tiempo de Procesamiento</td>
+                            <td>970.56 segundos (16.18 min)</td>
+                        </tr>
+                        <tr>
+                            <td>FPS de Procesamiento</td>
+                            <td>1.85 FPS</td>
+                        </tr>
+                        <tr>
+                            <td>Velocidad Relativa</td>
+                            <td>0.06x (tiempo real)</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <div class="info-box">
+                <h4><i class="fas fa-tachometer-alt"></i> Análisis de Rendimiento</h4>
+                <p>
+                    El sistema procesó el video a <strong>1.85 FPS</strong>, lo que representa aproximadamente 
+                    <strong>0.06x</strong> la velocidad del video original (30 FPS). El tiempo total de procesamiento 
+                    de 970.56 segundos (16.18 minutos) para 1800 frames refleja la complejidad computacional de integrar 
+                    detección, seguimiento y conteo en un video de alta resolución (4K). El procesamiento en GPU podría 
+                    mejorar significativamente estos tiempos.
+                </p>
+            </div>
+
+            <h3>8.5 Distribución por Tipo de Vehículo</h3>
+            
+            <div class="table-container">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Tipo de Vehículo</th>
+                            <th>Cantidad</th>
+                            <th>Porcentaje</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr style="background: #d1fae5;">
+                            <td><strong>car</strong></td>
+                            <td><strong>105</strong></td>
+                            <td><strong>91.3%</strong></td>
+                        </tr>
+                        <tr>
+                            <td>truck</td>
+                            <td>7</td>
+                            <td>6.1%</td>
+                        </tr>
+                        <tr>
+                            <td>bus</td>
+                            <td>3</td>
+                            <td>2.6%</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <div class="info-box">
+                <h4><i class="fas fa-chart-pie"></i> Análisis de Distribución</h4>
+                <p>
+                    <strong>Predominio de carros:</strong> Los carros representan el 91.3% de los vehículos contados (105 de 115), 
+                    lo cual es típico en escenarios de tráfico urbano.<br><br>
+                    <strong>Vehículos pesados:</strong> La combinación de camiones (7) y buses (3) representa el 8.7% del total, 
+                    indicando un flujo de tráfico mixto con presencia de transporte público y comercial.
+                </p>
+            </div>
+
+            <h3>8.6 Conteo por Línea</h3>
+            
+            <h4>8.6.1 Línea 1</h4>
+            <div class="table-container">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Métrica</th>
+                            <th>Valor</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>Total de Vehículos</td>
+                            <td>59</td>
+                        </tr>
+                        <tr>
+                            <td>Dirección Arriba</td>
+                            <td>58</td>
+                        </tr>
+                        <tr>
+                            <td>Dirección Abajo</td>
+                            <td>1</td>
+                        </tr>
+                        <tr>
+                            <td>Carros</td>
+                            <td>54</td>
+                        </tr>
+                        <tr>
+                            <td>Buses</td>
+                            <td>1</td>
+                        </tr>
+                        <tr>
+                            <td>Camiones</td>
+                            <td>4</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <h4>8.6.2 Línea 2</h4>
+            <div class="table-container">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Métrica</th>
+                            <th>Valor</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>Total de Vehículos</td>
+                            <td>56</td>
+                        </tr>
+                        <tr>
+                            <td>Dirección Arriba</td>
+                            <td>56</td>
+                        </tr>
+                        <tr>
+                            <td>Dirección Abajo</td>
+                            <td>0</td>
+                        </tr>
+                        <tr>
+                            <td>Carros</td>
+                            <td>51</td>
+                        </tr>
+                        <tr>
+                            <td>Buses</td>
+                            <td>2</td>
+                        </tr>
+                        <tr>
+                            <td>Camiones</td>
+                            <td>3</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <div class="info-box">
+                <h4><i class="fas fa-route"></i> Análisis de Flujo</h4>
+                <p>
+                    <strong>Dirección predominante:</strong> Ambas líneas muestran un flujo casi exclusivamente en dirección 
+                    "arriba" (58 de 59 en Línea 1, 56 de 56 en Línea 2), indicando un tráfico unidireccional o una configuración 
+                    de líneas que captura principalmente una dirección de movimiento.<br><br>
+                    <strong>Distribución similar:</strong> Las dos líneas capturaron números similares de vehículos (59 vs 56), 
+                    sugiriendo que están ubicadas en posiciones comparables del flujo de tráfico.
+                </p>
+            </div>
+
+            <h3>8.7 Visualizaciones de Conteo</h3>
+            
+            <div class="image-container">
+                <img src="results/counting/traffic_counting_plots.png" alt="Estadísticas de conteo de vehículos">
+                <p class="image-caption">
+                    Figura 11: Estadísticas de conteo de vehículos. Se muestran gráficas de distribución por tipo, conteo por línea, 
+                    timeline temporal y métricas de rendimiento.
+                </p>
+            </div>
+
+            <div class="video-container">
+                <video controls width="100%" style="max-width: 800px;">
+                    <source src="results/counting/traffic_counted_web.mp4" type="video/mp4">
+                    Tu navegador no soporta el elemento de video.
+                </video>
+                <p class="image-caption">
+                    Figura 12: Video completo procesado con conteo de vehículos. El video muestra las líneas virtuales de conteo, 
+                    los vehículos detectados y rastreados, y los contadores en tiempo real que se actualizan cuando un vehículo 
+                    cruza una línea. Se pueden observar los IDs de seguimiento y las estadísticas acumuladas.
+                </p>
+            </div>
+
+            <h3>8.8 Análisis Temporal</h3>
+            <p>
+                El análisis temporal del conteo revela información importante sobre el flujo de tráfico:
+            </p>
+            <ul>
+                <li><strong>Tasa promedio:</strong> 1.92 vehículos por segundo, equivalente a 115 vehículos por minuto.</li>
+                <li><strong>Distribución temporal:</strong> El conteo se distribuye a lo largo de los 60 segundos del video, 
+                con actividad constante.</li>
+                <li><strong>Momento de mayor tráfico:</strong> El análisis muestra variaciones en la tasa de conteo, con picos 
+                identificados alrededor de los 17.2 segundos.</li>
+            </ul>
+
+            <h3>8.9 Aplicaciones Prácticas</h3>
+            <p>
+                El sistema de conteo de vehículos implementado tiene múltiples aplicaciones prácticas:
+            </p>
+            <ul>
+                <li><strong>Análisis de flujo vehicular:</strong> Medición de volumen de tráfico en tiempo real o histórico.</li>
+                <li><strong>Optimización de semáforos:</strong> Ajuste de tiempos de semáforos basado en volumen de tráfico detectado.</li>
+                <li><strong>Planificación urbana:</strong> Análisis de patrones de tráfico para diseño de infraestructura.</li>
+                <li><strong>Estudios de tráfico:</strong> Recopilación de datos para análisis de movilidad y transporte.</li>
+                <li><strong>Monitoreo en tiempo real:</strong> Sistemas de alerta y gestión de tráfico.</li>
+                <li><strong>Análisis de impacto ambiental:</strong> Estimación de emisiones basada en volumen vehicular.</li>
+            </ul>
+
+            <h3>8.10 Limitaciones y Consideraciones</h3>
+            <p>
+                Aunque el sistema funcionó correctamente, es importante considerar las siguientes limitaciones:
+            </p>
+            <ul>
+                <li><strong>Velocidad de procesamiento:</strong> El procesamiento a 1.85 FPS limita el uso en tiempo real. 
+                Se requiere optimización o hardware más potente (GPU) para aplicaciones en tiempo real.</li>
+                <li><strong>Configuración de líneas:</strong> La precisión del conteo depende de la ubicación correcta de las 
+                líneas virtuales. Líneas mal ubicadas pueden generar conteos incorrectos.</li>
+                <li><strong>Oclusión:</strong> Vehículos parcialmente ocluidos pueden no ser detectados o rastreados correctamente, 
+                afectando el conteo.</li>
+                <li><strong>Múltiples cruces:</strong> El sistema debe evitar contar el mismo vehículo múltiples veces si cruza 
+                la misma línea varias veces o cruza múltiples líneas.</li>
+                <li><strong>Resolución del video:</strong> Videos de alta resolución (4K) requieren más tiempo de procesamiento, 
+                pero proporcionan mejor precisión en la detección.</li>
+            </ul>
+
+            <h3>8.11 Conclusiones del Conteo de Vehículos</h3>
+            
+            <p>
+                La etapa de Conteo de Vehículos se completó exitosamente, completando el sistema integrado de detección, 
+                seguimiento y conteo. Las principales conclusiones son:
+            </p>
+
+            <ol>
+                <li>
+                    <strong>Sistema integrado funcional:</strong> La combinación de detección (YOLO), seguimiento (flujo óptico) 
+                    y conteo (líneas virtuales) crea un pipeline completo y funcional para análisis de tráfico vehicular.
+                </li>
+                <li>
+                    <strong>Conteo preciso:</strong> Se contaron exitosamente 115 vehículos con clasificación por tipo 
+                    (105 carros, 7 camiones, 3 buses), demostrando la efectividad del sistema.
+                </li>
+                <li>
+                    <strong>Análisis multi-línea:</strong> El sistema procesó correctamente múltiples líneas de conteo (2 líneas), 
+                    proporcionando análisis detallado por ubicación y dirección.
+                </li>
+                <li>
+                    <strong>Clasificación por tipo:</strong> El sistema diferencia correctamente entre tipos de vehículos, 
+                    proporcionando métricas valiosas para análisis de tráfico.
+                </li>
+                <li>
+                    <strong>Análisis temporal:</strong> El seguimiento del conteo a lo largo del tiempo permite identificar 
+                    patrones y picos de tráfico.
+                </li>
+                <li>
+                    <strong>Aplicabilidad práctica:</strong> El sistema puede aplicarse en múltiples dominios incluyendo 
+                    gestión de tráfico, planificación urbana, y análisis de movilidad.
+                </li>
+                <li>
+                    <strong>Oportunidades de optimización:</strong> El rendimiento actual (1.85 FPS) puede mejorarse con 
+                    procesamiento en GPU y optimizaciones adicionales para aplicaciones en tiempo real.
+                </li>
+            </ol>
+
+            <!-- Conclusiones Generales -->
+            <h2>9. Conclusiones Generales</h2>
+            
+            <p>
+                El sistema completo de detección, seguimiento y conteo de objetos se implementó exitosamente, integrando tres etapas 
+                complementarias que trabajan en conjunto para proporcionar un análisis completo de video. Las conclusiones 
+                generales del proyecto son:
+            </p>
+
+            <ol>
+                <li>
+                    <strong>Pipeline integrado exitoso:</strong> La combinación de detección (YOLO), seguimiento (flujo óptico) 
+                    y conteo (líneas virtuales) crea un sistema completo y funcional capaz de detectar, clasificar, rastrear y 
+                    contar objetos a lo largo de videos completos con alta precisión y consistencia.
+                </li>
+                <li>
+                    <strong>Escalabilidad demostrada:</strong> El sistema procesó exitosamente videos de diferentes características: 
+                    un video corto de 647 frames (Detección de Objetos), un video largo de 3921 frames (Seguimiento de Objetos), 
+                    y un video de alta resolución de 1800 frames (Conteo de Vehículos), demostrando capacidad para manejar diferentes 
+                    escalas, duraciones y resoluciones.
+                </li>
+                <li>
+                    <strong>Rendimiento balanceado:</strong> La etapa de Detección de Objetos alcanzó 25.56 FPS, la etapa de Seguimiento 
+                    de Objetos con Lucas-Kanade logró 19.26 FPS, y la etapa de Conteo de Vehículos procesó a 1.85 FPS. Aunque no alcanza 
+                    tiempo real completo en todas las etapas, el rendimiento es adecuado para procesamiento de videos pre-grabados y 
+                    análisis batch, con oportunidades de optimización mediante GPU.
+                </li>
+                <li>
+                    <strong>Calidad de seguimiento:</strong> Ambos métodos de flujo óptico lograron seguimiento consistente con 
+                    0 cambios de ID y 233 objetos únicos rastreados, validando la efectividad del sistema de seguimiento.
+                </li>
+                <li>
+                    <strong>Conteo preciso:</strong> El sistema de conteo logró contar exitosamente 115 vehículos con clasificación 
+                    por tipo (105 carros, 7 camiones, 3 buses) y análisis por líneas de conteo, demostrando precisión en la aplicación 
+                    práctica de análisis de tráfico.
+                </li>
+                <li>
+                    <strong>Versatilidad de métodos:</strong> La comparación entre Lucas-Kanade y Farneback demuestra que la 
+                    elección del método debe basarse en los requisitos específicos: velocidad (Lucas-Kanade) vs. información 
+                    densa (Farneback).
+                </li>
+                <li>
+                    <strong>Aplicabilidad práctica:</strong> El sistema puede aplicarse en múltiples dominios incluyendo seguridad, 
+                    análisis de tráfico, gestión de tráfico, planificación urbana, retail analytics, y robótica, proporcionando 
+                    información valiosa sobre comportamiento, movimiento y volumen de objetos.
+                </li>
+                <li>
+                    <strong>Base para análisis avanzado:</strong> Las trayectorias, detecciones y conteos generados proporcionan la base 
+                    para análisis más complejos como predicción de movimiento, detección de anomalías, análisis de comportamiento, 
+                    sistemas de alerta automática, y optimización de infraestructura de tráfico.
+                </li>
+            </ol>
+
+            <div class="info-box">
+                <h4><i class="fas fa-lightbulb"></i> Recomendaciones Futuras</h4>
+                <p>
+                    <strong>Optimización de rendimiento:</strong> Implementar procesamiento en GPU podría aumentar significativamente 
+                    la velocidad de procesamiento, especialmente para la etapa de conteo que actualmente procesa a 1.85 FPS, 
+                    acercándose más al tiempo real.<br><br>
+                    <strong>Métodos avanzados de seguimiento:</strong> Explorar métodos como DeepSORT o SORT que combinan flujo 
+                    óptico con deep learning para mejor manejo de oclusiones y re-identificación.<br><br>
+                    <strong>Análisis de trayectorias:</strong> Implementar análisis de patrones de movimiento, detección de 
+                    anomalías, y predicción de trayectorias futuras basadas en el historial de seguimiento.<br><br>
+                    <strong>Mejoras en conteo:</strong> Implementar detección de velocidad de vehículos, clasificación de carriles, 
+                    y análisis de densidad de tráfico en tiempo real para aplicaciones de gestión de tráfico inteligente.
+                </p>
+            </div>
+
             <!-- Referencias -->
-            <h2>7. Referencias</h2>
+            <h2>10. Referencias</h2>
             
             <ol>
                 <li>
@@ -881,7 +1822,145 @@
                     Goodfellow, I., Bengio, Y., & Courville, A. (2016). <em>Deep Learning</em>. MIT Press. 
                     Chapter 9: Convolutional Networks.
                 </li>
+                <li>
+                    Lucas, B. D., & Kanade, T. (1981). <em>An Iterative Image Registration Technique with an Application 
+                    to Stereo Vision</em>. Proceedings of the 7th International Joint Conference on Artificial Intelligence.
+                </li>
+                <li>
+                    Farnebäck, G. (2003). <em>Two-Frame Motion Estimation Based on Polynomial Expansion</em>. 
+                    Scandinavian Conference on Image Analysis.
+                </li>
+                <li>
+                    Bradski, G., & Kaehler, A. (2008). <em>Learning OpenCV: Computer Vision with the OpenCV Library</em>. 
+                    O'Reilly Media. Chapter 10: Tracking and Motion.
+                </li>
+                <li>
+                    Szeliski, R. (2022). <em>Computer Vision: Algorithms and Applications</em> (2nd ed.). 
+                    Springer. Chapter 8: Dense Motion Estimation.
+                </li>
+                <li>
+                    Bouguet, J. Y. (2000). <em>Pyramidal Implementation of the Lucas Kanade Feature Tracker</em>. 
+                    Intel Corporation, Microprocessor Research Labs.
+                </li>
+                <li>
+                    Kalman, R. E. (1960). <em>A New Approach to Linear Filtering and Prediction Problems</em>. 
+                    Journal of Basic Engineering, 82(1), 35-45.
+                </li>
             </ol>
+
+            <!-- Análisis de Contribución Individual -->
+            <h2>11. Análisis de Contribución Individual</h2>
+            
+            <p>
+                Este proyecto fue desarrollado de manera colaborativa por todos los miembros del equipo. Todos los participantes 
+                trabajaron activamente en las diferentes etapas del proyecto, contribuyendo con sus conocimientos, habilidades 
+                y esfuerzo para lograr los objetivos establecidos. La distribución de la contribución se realizó de manera equitativa 
+                entre los cuatro integrantes del equipo.
+            </p>
+
+            <div class="table-container">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Participante</th>
+                            <th>Correo Electrónico</th>
+                            <th>Contribución</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>Carlos Andrés Viera Mosquera</td>
+                            <td>cviera@unal.edu.co</td>
+                            <td>25%</td>
+                        </tr>
+                        <tr>
+                            <td>Yenifer Tatiana Guavita Ospino</td>
+                            <td>yguavita@unal.edu.co</td>
+                            <td>25%</td>
+                        </tr>
+                        <tr>
+                            <td>Yojan Tamayo Montoya</td>
+                            <td>ytamayom@unal.edu.co</td>
+                            <td>25%</td>
+                        </tr>
+                        <tr>
+                            <td>Lina María Montoya Zuluaga</td>
+                            <td>limontoyaz@unal.edu.co</td>
+                            <td>25%</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <div class="info-box">
+                <h4><i class="fas fa-users"></i> Trabajo Colaborativo</h4>
+                <p>
+                    Todos los miembros del equipo participaron activamente en todas las etapas del proyecto: detección de objetos, 
+                    seguimiento con flujo óptico, y conteo de vehículos. La colaboración incluyó diseño de la arquitectura, 
+                    implementación de código, pruebas, análisis de resultados, y documentación. El trabajo fue distribuido de 
+                    manera equitativa, reflejando el esfuerzo conjunto de todo el equipo.
+                </p>
+            </div>
+
+            <h3>11.1 Documentación y Reporte</h3>
+            
+            <p>
+                Todo el código fuente, documentación, notebooks y resultados de este proyecto están disponibles en el repositorio 
+                de GitHub. Además, se incluyen los notebooks de Jupyter que documentan el proceso completo de desarrollo y análisis 
+                de cada etapa del proyecto.
+            </p>
+
+            <div class="info-box">
+                <h4><i class="fab fa-github"></i> Repositorio del Proyecto</h4>
+                <p>
+                    <strong>Repositorio GitHub:</strong> 
+                    <a href="https://github.com/andresvie/video-tracking-system" target="_blank" style="color: var(--primary-color); text-decoration: none;">
+                        https://github.com/andresvie/video-tracking-system
+                    </a>
+                    <i class="fas fa-external-link-alt" style="margin-left: 5px; font-size: 0.8em;"></i>
+                </p>
+            </div>
+
+            <h4>Notebooks de Desarrollo</h4>
+            <p>
+                Los siguientes notebooks de Jupyter contienen el análisis detallado, implementación y resultados de cada etapa del proyecto:
+            </p>
+
+            <ul>
+                <li>
+                    <strong>Etapa 1 - Detección de Objetos:</strong> 
+                    <a href="notebooks/etapa1_deteccion_objetos.ipynb" target="_blank" style="color: var(--primary-color); text-decoration: none;">
+                        etapa1_deteccion_objetos.ipynb
+                    </a>
+                    <i class="fas fa-external-link-alt" style="margin-left: 5px; font-size: 0.8em;"></i>
+                    <br>
+                    <span style="color: var(--text-secondary); font-size: 0.9em;">
+                        Implementación de detección de objetos utilizando YOLOv8, análisis de resultados y generación de estadísticas.
+                    </span>
+                </li>
+                <li>
+                    <strong>Etapa 2 - Seguimiento de Objetos:</strong> 
+                    <a href="notebooks/etapa2_seguimiento.ipynb" target="_blank" style="color: var(--primary-color); text-decoration: none;">
+                        etapa2_seguimiento.ipynb
+                    </a>
+                    <i class="fas fa-external-link-alt" style="margin-left: 5px; font-size: 0.8em;"></i>
+                    <br>
+                    <span style="color: var(--text-secondary); font-size: 0.9em;">
+                        Implementación de seguimiento temporal utilizando flujo óptico (Lucas-Kanade y Farneback), análisis de trayectorias y métricas de seguimiento.
+                    </span>
+                </li>
+                <li>
+                    <strong>Etapa 3 - Conteo de Vehículos:</strong> 
+                    <a href="notebooks/etapa3_conteo_vehiculos.ipynb" target="_blank" style="color: var(--primary-color); text-decoration: none;">
+                        etapa3_conteo_vehiculos.ipynb
+                    </a>
+                    <i class="fas fa-external-link-alt" style="margin-left: 5px; font-size: 0.8em;"></i>
+                    <br>
+                    <span style="color: var(--text-secondary); font-size: 0.9em;">
+                        Implementación de sistema de conteo mediante líneas virtuales, análisis de flujo vehicular y generación de reportes estadísticos.
+                    </span>
+                </li>
+            </ul>
 
         </article>
     </div>

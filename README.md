@@ -6,13 +6,13 @@ Universidad Nacional de Colombia – Departamento de Ciencias de la Computación
 
 ## 📋 Descripción del Proyecto
 
-Este proyecto implementa un sistema completo de detección y seguimiento de objetos en video utilizando modelos YOLO (You Only Look Once). El sistema permite detectar, clasificar y rastrear múltiples objetos en secuencias de video, generando análisis estadísticos y visualizaciones detalladas.
+Este proyecto implementa un sistema completo de detección, seguimiento y conteo de objetos en video utilizando modelos YOLO (You Only Look Once) y técnicas de flujo óptico. El sistema permite detectar, clasificar, rastrear y contar múltiples objetos en secuencias de video, generando análisis estadísticos y visualizaciones detalladas.
 
-El trabajo se divide en etapas principales:
+El trabajo se divide en tres etapas principales:
 
 1. **Etapa 1: Detección de Objetos** - Detección y clasificación de objetos usando YOLO
-2. **Etapa 2: Seguimiento de Objetos** - Rastreo temporal de objetos entre frames (próximamente)
-3. **Etapa 3: Aplicación Práctica** - Generación de métricas y visualizaciones (próximamente)
+2. **Etapa 2: Seguimiento de Objetos** - Rastreo temporal de objetos entre frames usando flujo óptico (Lucas-Kanade y Farneback)
+3. **Etapa 3: Conteo de Vehículos** - Conteo automático mediante líneas virtuales con clasificación por tipo de vehículo
 
 ## 📁 Estructura del Proyecto
 
@@ -24,30 +24,59 @@ video-tracking-system/
 ├── index.html                        # Página web para GitHub Pages
 │
 ├── data/                             # Datos del proyecto
-│   ├── person-bicycle-car-detection.mp4  # Video de prueba
+│   ├── person-bicycle-car-detection.mp4  # Video de prueba (Etapa 1)
+│   ├── store-aisle-detection.mp4     # Video de prueba (Etapa 2)
+│   ├── traffic.mp4                   # Video de prueba (Etapa 3)
 │   └── test_image.jpg                # Imagen de prueba
 │
 ├── src/                              # Código fuente principal
 │   ├── __init__.py
-│   └── detector.py                   # Detector YOLO y analizador de resultados
+│   ├── detector.py                   # Detector YOLO y analizador de resultados
+│   ├── tracker.py                    # Seguimiento con flujo óptico
+│   ├── vehicle_counter.py            # Sistema de conteo de vehículos
+│   └── pipeline.py                   # Pipeline integrado
 │
 ├── notebooks/                        # Notebooks de Jupyter para ejecución
 │   ├── etapa1_deteccion_objetos.ipynb  # Etapa 1: Detección de objetos
+│   ├── etapa2_seguimiento.ipynb      # Etapa 2: Seguimiento de objetos
+│   ├── etapa3_conteo_vehiculos.ipynb # Etapa 3: Conteo de vehículos
 │   └── yolov8n.pt                    # Modelo YOLO pre-entrenado
 │
 ├── results/                          # Resultados generados
-│   └── etapa1/                       # Resultados de la Etapa 1
-│       ├── person-bicycle-car-detection_detected.mp4  # Video con detecciones
-│       ├── person-bicycle-car-detection_detected_web.mp4  # Video web
-│       ├── test_image_detected.jpg   # Imagen con detecciones
-│       ├── resultados_deteccion.json # Resultados en JSON
-│       ├── reporte_etapa1.md         # Reporte detallado
-│       ├── estadisticas_deteccion.png # Gráficas de estadísticas
-│       ├── frames_representativos.png # Frames representativos
-│       └── comparison_image.png      # Comparación de resultados
+│   ├── etapa1/                       # Resultados de la Etapa 1
+│   │   ├── person-bicycle-car-detection_detected.mp4
+│   │   ├── person-bicycle-car-detection_detected_web.mp4
+│   │   ├── test_image_detected.jpg
+│   │   ├── resultados_deteccion.json
+│   │   ├── reporte_etapa1.md
+│   │   ├── estadisticas_deteccion.png
+│   │   ├── frames_representativos.png
+│   │   └── comparison_image.png
+│   ├── etapa2/                       # Resultados de la Etapa 2
+│   │   ├── store-aisle-detection_tracked.mp4
+│   │   ├── store-aisle-detection_tracked_web.mp4
+│   │   ├── store-aisle-detection_statistics.png
+│   │   ├── store-aisle-detection_trajectories.png
+│   │   ├── store-aisle-detection_stats.json
+│   │   ├── store-aisle-detection_report.md
+│   │   └── farneback/                # Resultados con método Farneback
+│   │       ├── store-aisle-detection_farneback_tracked.mp4
+│   │       ├── store-aisle-detection_farneback_statistics.png
+│   │       ├── store-aisle-detection_farneback_trajectories.png
+│   │       ├── store-aisle-detection_farneback_stats.json
+│   │       └── store-aisle-detection_farneback_report.md
+│   └── counting/                     # Resultados de la Etapa 3
+│       ├── traffic_counted.mp4
+│       ├── traffic_counted_web.mp4
+│       ├── traffic_counting_plots.png
+│       ├── traffic_counting_report.md
+│       ├── traffic_counting_stats.json
+│       ├── traffic_summary.csv
+│       └── traffic_timeline.csv
 │
 └── tests/                            # Pruebas unitarias
-    └── __init__.py
+    ├── __init__.py
+    └── test_detector.py
 ```
 
 ## 🚀 Instalación
@@ -128,6 +157,56 @@ jupyter lab notebooks/etapa1_deteccion_objetos.ipynb
 - `results/etapa1/reporte_etapa1.md`: Reporte detallado en Markdown
 - `results/etapa1/estadisticas_deteccion.png`: Gráficas de análisis
 
+### Etapa 2: Seguimiento de Objetos
+
+Esta etapa implementa el seguimiento temporal de objetos detectados usando técnicas de flujo óptico.
+
+**Ejecución:**
+```bash
+jupyter lab notebooks/etapa2_seguimiento.ipynb
+```
+
+**Qué hace este notebook:**
+- Detecta objetos en cada frame usando YOLO
+- Rastrea objetos entre frames usando flujo óptico (Lucas-Kanade y Farneback)
+- Asigna identificadores únicos a cada objeto rastreado
+- Genera trayectorias y visualizaciones de seguimiento
+- Calcula métricas de seguimiento (duración de tracks, cambios de ID, etc.)
+- Compara métodos de flujo óptico
+
+**Resultados generados:**
+- `results/etapa2/`: Videos con seguimiento, trayectorias y estadísticas
+- `results/etapa2/store-aisle-detection_tracked.mp4`: Video con seguimiento
+- `results/etapa2/store-aisle-detection_trajectories.png`: Visualización de trayectorias
+- `results/etapa2/store-aisle-detection_statistics.png`: Gráficas de estadísticas
+- `results/etapa2/farneback/`: Resultados con método Farneback
+
+### Etapa 3: Conteo de Vehículos
+
+Esta etapa implementa el conteo automático de vehículos mediante líneas virtuales.
+
+**Ejecución:**
+```bash
+jupyter lab notebooks/etapa3_conteo_vehiculos.ipynb
+```
+
+**Qué hace este notebook:**
+- Detecta vehículos usando YOLO
+- Rastrea vehículos con flujo óptico
+- Detecta cruces de líneas virtuales de conteo
+- Clasifica vehículos por tipo (carro, camión, bus)
+- Determina dirección de movimiento
+- Genera análisis temporal del flujo de tráfico
+- Crea reportes y visualizaciones de conteo
+
+**Resultados generados:**
+- `results/counting/`: Videos con conteo, estadísticas y reportes
+- `results/counting/traffic_counted.mp4`: Video con conteo en tiempo real
+- `results/counting/traffic_counting_plots.png`: Gráficas de análisis
+- `results/counting/traffic_counting_report.md`: Reporte detallado
+- `results/counting/traffic_summary.csv`: Resumen de conteos
+- `results/counting/traffic_timeline.csv`: Timeline de eventos
+
 ### Uso Rápido con Python
 
 También puedes usar el módulo directamente desde Python:
@@ -202,6 +281,53 @@ Analizador y visualizador de resultados de detección.
 #### Función `quick_detect()`
 Función de conveniencia para procesamiento rápido de video con generación automática de reportes.
 
+### `src/tracker.py`
+
+#### Clase `OpticalFlowTracker`
+Seguimiento de objetos usando flujo óptico (Lucas-Kanade y Farneback).
+
+**Métodos principales:**
+- `__init__(method, detector)`: Inicializa el tracker con método de flujo óptico
+- `track_video(video_path, output_path)`: Procesa video completo con seguimiento
+- `update_tracks(detections, frame)`: Actualiza tracks con nuevas detecciones
+- `draw_tracks(frame, tracks)`: Dibuja tracks y trayectorias en frame
+
+**Características:**
+- Soporte para métodos Lucas-Kanade y Farneback
+- Asignación de IDs únicos a objetos rastreados
+- Mantenimiento de trayectorias históricas
+- Manejo de oclusiones y pérdidas de track
+- Generación de estadísticas de seguimiento
+
+### `src/vehicle_counter.py`
+
+#### Clase `VehicleCounter`
+Sistema de conteo de vehículos mediante líneas virtuales.
+
+**Métodos principales:**
+- `__init__(detector, tracker, counting_lines)`: Inicializa el contador
+- `count_video(video_path, output_path)`: Procesa video y cuenta vehículos
+- `check_line_crossing(track, line)`: Detecta cruces de líneas
+- `get_counting_stats()`: Obtiene estadísticas de conteo
+- `generate_report(output_path)`: Genera reporte de conteo
+
+**Características:**
+- Detección de cruces de líneas virtuales
+- Clasificación por tipo de vehículo (carro, camión, bus)
+- Determinación de dirección de movimiento
+- Análisis temporal del flujo de tráfico
+- Generación de reportes CSV y Markdown
+
+### `src/pipeline.py`
+
+#### Pipeline Integrado
+Pipeline completo que integra detección, seguimiento y conteo.
+
+**Características:**
+- Integración de todas las etapas del sistema
+- Procesamiento optimizado de video
+- Generación de resultados consolidados
+
 ## 📊 Métricas y Resultados
 
 ### Métricas de Detección
@@ -237,15 +363,23 @@ Los resultados completos están disponibles en `results/etapa1/reporte_etapa1.md
 
 1. **Instalar dependencias** (ver sección Instalación)
 2. **Ejecutar Etapa 1** para detectar objetos en video
-3. **Revisar resultados** en `results/etapa1/`:
+   - Revisar resultados en `results/etapa1/`
    - Ver video procesado con detecciones
-   - Revisar reporte en Markdown
    - Analizar gráficas de estadísticas
-4. **Ajustar parámetros** si es necesario:
+3. **Ejecutar Etapa 2** para seguimiento de objetos
+   - Revisar resultados en `results/etapa2/`
+   - Comparar métodos Lucas-Kanade y Farneback
+   - Analizar trayectorias y métricas de seguimiento
+4. **Ejecutar Etapa 3** para conteo de vehículos
+   - Revisar resultados en `results/counting/`
+   - Analizar conteos por tipo de vehículo
+   - Revisar reportes y visualizaciones
+5. **Ajustar parámetros** si es necesario:
    - Cambiar modelo YOLO (yolov8n.pt, yolov8s.pt, etc.)
    - Ajustar umbral de confianza
+   - Configurar líneas de conteo
    - Probar con diferentes videos
-5. **Ejecutar pruebas** para validar funcionalidad
+6. **Ejecutar pruebas** para validar funcionalidad
 
 ## ⚙️ Configuración Avanzada
 
@@ -275,15 +409,35 @@ Esto puede acelerar significativamente el procesamiento (hasta 10x más rápido)
 
 ## 📚 Referencias
 
-1. Redmon, J., Divvala, S., Girshick, R., & Farhadi, A. (2016). *You only look once: Unified, real-time object detection*. Proceedings of the IEEE conference on computer vision and pattern recognition.
+1. Redmon, J., Divvala, S., Girshick, R., & Farhadi, A. (2016). *You Only Look Once: Unified, Real-Time Object Detection*. Proceedings of the IEEE Conference on Computer Vision and Pattern Recognition (CVPR).
 
-2. Jocher, G., Chaurasia, A., & Qiu, J. (2023). *Ultralytics YOLO8*. [GitHub Repository](https://github.com/ultralytics/ultralytics)
+2. Redmon, J., & Farhadi, A. (2017). *YOLO9000: Better, Faster, Stronger*. Proceedings of the IEEE Conference on Computer Vision and Pattern Recognition (CVPR).
 
-3. Lin, T. Y., Maire, M., Belongie, S., Hays, J., Perona, P., Ramanan, D., ... & Zitnick, C. L. (2014). *Microsoft coco: Common objects in context*. European conference on computer vision.
+3. Redmon, J., & Farhadi, A. (2018). *YOLOv3: An Incremental Improvement*. arXiv preprint arXiv:1804.02767.
 
-4. Bochkovskiy, A., Wang, C. Y., & Liao, H. Y. M. (2020). *YOLOv4: Optimal speed and accuracy of object detection*. arXiv preprint arXiv:2004.10934.
+4. Bochkovskiy, A., Wang, C. Y., & Liao, H. Y. M. (2020). *YOLOv4: Optimal Speed and Accuracy of Object Detection*. Proceedings of the IEEE/CVF Conference on Computer Vision and Pattern Recognition.
 
-5. Redmon, J., & Farhadi, A. (2018). *YOLOv3: An incremental improvement*. arXiv preprint arXiv:1804.02767.
+5. Ultralytics. (2023). *YOLOv8 Documentation*. [https://docs.ultralytics.com](https://docs.ultralytics.com)
+
+6. Jocher, G., Chaurasia, A., & Qiu, J. (2023). *Ultralytics YOLO*. [GitHub Repository](https://github.com/ultralytics/ultralytics)
+
+7. Szeliski, R. (2022). *Computer Vision: Algorithms and Applications* (2nd ed.). Springer. Chapter 5: Feature Detection and Matching.
+
+8. Goodfellow, I., Bengio, Y., & Courville, A. (2016). *Deep Learning*. MIT Press. Chapter 9: Convolutional Networks.
+
+9. Lucas, B. D., & Kanade, T. (1981). *An Iterative Image Registration Technique with an Application to Stereo Vision*. Proceedings of the 7th International Joint Conference on Artificial Intelligence.
+
+10. Farnebäck, G. (2003). *Two-Frame Motion Estimation Based on Polynomial Expansion*. Scandinavian Conference on Image Analysis.
+
+11. Bradski, G., & Kaehler, A. (2008). *Learning OpenCV: Computer Vision with the OpenCV Library*. O'Reilly Media. Chapter 10: Tracking and Motion.
+
+12. Szeliski, R. (2022). *Computer Vision: Algorithms and Applications* (2nd ed.). Springer. Chapter 8: Dense Motion Estimation.
+
+13. Bouguet, J. Y. (2000). *Pyramidal Implementation of the Lucas Kanade Feature Tracker*. Intel Corporation, Microprocessor Research Labs.
+
+14. Kalman, R. E. (1960). *A New Approach to Linear Filtering and Prediction Problems*. Journal of Basic Engineering, 82(1), 35-45.
+
+15. Lin, T. Y., Maire, M., Belongie, S., Hays, J., Perona, P., Ramanan, D., ... & Zitnick, C. L. (2014). *Microsoft COCO: Common Objects in Context*. European Conference on Computer Vision.
 
 ## 🔗 Enlaces Útiles
 
@@ -294,9 +448,20 @@ Esto puede acelerar significativamente el procesamiento (hasta 10x más rápido)
 
 ## 👥 Contribuciones
 
-Este trabajo fue desarrollado como parte del curso de Visión por Computador:
+Este trabajo fue desarrollado de manera colaborativa como parte del curso de Visión por Computador. Todos los participantes trabajaron activamente en las diferentes etapas del proyecto, contribuyendo con sus conocimientos, habilidades y esfuerzo para lograr los objetivos establecidos. La distribución de la contribución se realizó de manera equitativa entre los cuatro integrantes del equipo.
 
-- **Desarrollador Principal**: Carlos Andrés Viera Mosquera (cviera@unal.edu.co)
+### Análisis de Contribución Individual
+
+| Participante | Correo Electrónico | Contribución |
+|-------------|-------------------|--------------|
+| Carlos Andrés Viera Mosquera | cviera@unal.edu.co | 25% |
+| Yenifer Tatiana Guavita Ospino | yguavita@unal.edu.co | 25% |
+| Yojan Tamayo Montoya | ytamayom@unal.edu.co | 25% |
+| Lina María Montoya Zuluaga | limontoyaz@unal.edu.co | 25% |
+
+### Trabajo Colaborativo
+
+Todos los miembros del equipo participaron activamente en todas las etapas del proyecto: detección de objetos, seguimiento con flujo óptico, y conteo de vehículos. La colaboración incluyó diseño de la arquitectura, implementación de código, pruebas, análisis de resultados, y documentación. El trabajo fue distribuido de manera equitativa, reflejando el esfuerzo conjunto de todo el equipo.
 
 ## 📝 Licencia
 
@@ -328,5 +493,5 @@ pip install --upgrade -r requirements.txt
 
 ---
 
-**Nota**: Para más detalles sobre los resultados y análisis, consulta los notebooks y los archivos en `results/etapa1/`.
+**Nota**: Para más detalles sobre los resultados y análisis, consulta los notebooks y los archivos en `results/`. También puedes ver el reporte técnico completo en `index.html` que incluye análisis detallados de las tres etapas del proyecto.
 
